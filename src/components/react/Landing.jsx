@@ -11,11 +11,10 @@ import {
   Cta,
   Footer,
 } from "./sections.jsx";
-import { useRevealOnScroll, useSpotlight } from "./ui/bits.jsx";
+import { useRevealOnScroll } from "./ui/bits.jsx";
 
 export default function Landing() {
   useRevealOnScroll();
-  useSpotlight();
 
   return (
     <>

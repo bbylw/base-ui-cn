@@ -28,7 +28,7 @@ export const Check = (p) => (
 )
 
 /* ============================================================
-   Hero 浮动卡（真实组件）
+   基础可复用演示原语（全部基于真实 @base-ui/react）
    ============================================================ */
 
 export function AutoSaveSwitch({ defaultChecked = true, checked, onCheckedChange }) {
@@ -44,7 +44,7 @@ export function AutoSaveSwitch({ defaultChecked = true, checked, onCheckedChange
   )
 }
 
-export function VolumeSlider({ defaultValue = 62, value: controlledValue, onValueChange, showValue = false }) {
+export function DemoSlider({ defaultValue = 68, value: controlledValue, onValueChange, label = '透明度', showValue = false }) {
   const [innerVal, setInnerVal] = useState(defaultValue)
   const val = controlledValue !== undefined ? controlledValue : innerVal
   const handleChange = onValueChange ?? setInnerVal
@@ -54,8 +54,8 @@ export function VolumeSlider({ defaultValue = 62, value: controlledValue, onValu
       <Slider.Root className="slRoot" value={val} onValueChange={handleChange} min={0} max={100}>
         <Slider.Control className="slControl">
           <Slider.Track className="slTrack">
-            <div className="slFill" style={{ width: `${val}%` }} />
-            <Slider.Thumb className="slThumb" aria-label="透明度" />
+            <Slider.Indicator className="slFill" />
+            <Slider.Thumb className="slThumb" aria-label={label} />
           </Slider.Track>
         </Slider.Control>
       </Slider.Root>
@@ -63,27 +63,109 @@ export function VolumeSlider({ defaultValue = 62, value: controlledValue, onValu
   )
   if (!showValue) return slider
   return (
-    <div className="floatRow" style={{ width: '100%' }}>
+    <div className="floatRow">
       {slider}
       <span className="sliderVal">{val}%</span>
     </div>
   )
 }
 
-export function HoverTip() {
+export function TabsIndicator() {
+  return <Tabs.Indicator className="tabsIndicator" />
+}
+
+/* ============================================================
+   Hero 工作台（同一套 Base UI 组件，三套纯 CSS 皮肤瞬切）
+   ============================================================ */
+
+const SKINS = [
+  { id: 'paper', label: '纸墨' },
+  { id: 'terminal', label: '终端' },
+  { id: 'mono', label: '极简' },
+]
+
+export function HeroWorkbench() {
+  const [skin, setSkin] = useState('paper')
+  const [autoSave, setAutoSave] = useState(true)
+  const [opacity, setOpacity] = useState(68)
+  const [tipOpen, setTipOpen] = useState(false)
+
   return (
-    <Tooltip.Provider>
-      <Tooltip.Root>
-        <Tooltip.Trigger className="tipBtn">悬停我</Tooltip.Trigger>
-        <Tooltip.Portal>
-          <Tooltip.Positioner className="popPositioner" sideOffset={9}>
-            <Tooltip.Popup className="tooltipPopup">
-              我由 Base UI 渲染 · 无一行定位代码
-            </Tooltip.Popup>
-          </Tooltip.Positioner>
-        </Tooltip.Portal>
-      </Tooltip.Root>
-    </Tooltip.Provider>
+    <div className="heroWorkbench" data-skin={skin} aria-label="无头组件换肤演示工作台">
+      <div className="wbHeader">
+        <span className="wbTitle">
+          <span className="wbDot" aria-hidden="true" />
+          <code>@base-ui/react</code>
+        </span>
+        <Tabs.Root value={skin} onValueChange={(v) => v && setSkin(v)}>
+          <Tabs.List className="tabsList wbSkinTabs" aria-label="切换工作台视觉皮肤">
+            {SKINS.map((s) => (
+              <Tabs.Tab key={s.id} className="tabsTab wbSkinTab" value={s.id}>
+                {s.label}
+              </Tabs.Tab>
+            ))}
+            <TabsIndicator />
+          </Tabs.List>
+        </Tabs.Root>
+      </div>
+
+      <div className="wbBody">
+        <label className="wbRow wbRowClickable">
+          <span className="wbRowText">
+            <b>自动保存</b>
+            <small>每 30 秒同步工作区状态</small>
+          </span>
+          <span className="wbControlPair">
+            <span className="wbStateBadge" data-on={autoSave ? 'true' : undefined}>
+              {autoSave ? 'data-checked' : 'data-unchecked'}
+            </span>
+            <AutoSaveSwitch checked={autoSave} onCheckedChange={setAutoSave} />
+          </span>
+        </label>
+
+        <div className="wbRow wbRowCol">
+          <div className="wbRowHead">
+            <span className="wbRowText">
+              <b>界面透明度</b>
+              <small>原生键盘方向键与指针拖拽</small>
+            </span>
+            <span className="sliderVal">{opacity}%</span>
+          </div>
+          <DemoSlider value={opacity} onValueChange={setOpacity} label="界面透明度" />
+          <div className="wbOpacityBar" aria-hidden="true">
+            <span className="wbOpacityFill" style={{ opacity: opacity / 100 }} />
+          </div>
+        </div>
+
+        <div className="wbRow">
+          <span className="wbRowText">
+            <b>浮动定位提示</b>
+            <small>Floating UI 碰撞检测与边界避让</small>
+          </span>
+          <Tooltip.Provider delay={100}>
+            <Tooltip.Root open={tipOpen} onOpenChange={setTipOpen}>
+              <Tooltip.Trigger className="wbTipBtn">
+                悬停或聚焦
+              </Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Positioner className="popPositioner" sideOffset={10}>
+                  <Tooltip.Popup className="tooltipPopup">
+                    换肤只改 CSS · 组件状态与无障碍语义原样保留
+                  </Tooltip.Popup>
+                </Tooltip.Positioner>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+          </Tooltip.Provider>
+        </div>
+      </div>
+
+      <div className="wbFooter" aria-live="polite">
+        <code>data-skin="{skin}"</code>
+        <code>switch[{autoSave ? 'data-checked' : 'data-unchecked'}]</code>
+        <code>aria-valuenow="{opacity}"</code>
+        <code>tooltip[{tipOpen ? 'data-open' : 'data-closed'}]</code>
+      </div>
+    </div>
   )
 }
 
@@ -92,49 +174,80 @@ export function HoverTip() {
    ============================================================ */
 
 function DialogDemo() {
+  const [deleted, setDeleted] = useState(false)
   const [status, setStatus] = useState('')
+
   return (
     <div className="demoStack">
-      <Dialog.Root>
-        <Dialog.Trigger className="btnSm btnSmGhost">
-          删除生产环境…
-        </Dialog.Trigger>
-        <Dialog.Portal>
-          <Dialog.Backdrop className="dlgBackdrop" />
-          <Dialog.Popup className="dlgPopup">
-            <Dialog.Close className="dlgX" aria-label="关闭">
-              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
-            </Dialog.Close>
-            <div className="dlgIcon" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4h12M5.5 4V2.8c0-.4.4-.8.8-.8h3.4c.4 0 .8.4.8.8V4M3.5 4l.7 9.2c0 .5.4.8.9.8h5.8c.5 0 .9-.3.9-.8L12.5 4M6.5 7v4M9.5 7v4" /></svg>
-            </div>
-            <Dialog.Title className="dlgTitle">删除 production 环境？</Dialog.Title>
-            <Dialog.Description className="dlgDesc">
-              该操作将下线 3 个实例并清除关联的环境变量。焦点已被圈定在对话框内，
-              按 Esc 或点击遮罩即可安全返回。
-            </Dialog.Description>
-            <div className="dlgActions">
-              <Dialog.Close
-                className="btnSm btnSmGhost"
-                onClick={() => setStatus('已取消操作')}
-              >
-                取消
-              </Dialog.Close>
-              <Dialog.Close
-                className="btnSm btnSmDanger"
-                onClick={() => setStatus('已模拟删除 production 环境')}
-              >
-                确认删除
-              </Dialog.Close>
-            </div>
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
-      {status && (
-        <p className="demoFeedback" role="status">
-          {status}
+      <div className="envCard" data-deleted={deleted ? 'true' : undefined}>
+        <div className="envCardHead">
+          <span className="envName">production</span>
+          <span className="envStatusBadge" data-deleted={deleted ? 'true' : undefined}>
+            {deleted ? '已下线' : '运行中'}
+          </span>
+        </div>
+        <p className="envMeta">
+          {deleted ? '0 个活跃实例 · 环境变量已清空' : '3 个实例 · cn-east-2 · 流量 100%'}
         </p>
-      )}
+      </div>
+
+      <div className="demoBtnRow">
+        <Dialog.Root>
+          <Dialog.Trigger className="btnSm btnSmDanger" disabled={deleted}>
+            删除 production 环境…
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Backdrop className="dlgBackdrop" />
+            <Dialog.Popup className="dlgPopup">
+              <Dialog.Close className="dlgX" aria-label="关闭对话框">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
+              </Dialog.Close>
+              <div className="dlgIcon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4h12M5.5 4V2.8c0-.4.4-.8.8-.8h3.4c.4 0 .8.4.8.8V4M3.5 4l.7 9.2c0 .5.4.8.9.8h5.8c.5 0 .9-.3.9-.8L12.5 4M6.5 7v4M9.5 7v4" /></svg>
+              </div>
+              <Dialog.Title className="dlgTitle">删除 production 环境？</Dialog.Title>
+              <Dialog.Description className="dlgDesc">
+                该操作将下线 3 个实例并清除关联的环境变量。焦点已被圈定在对话框内，
+                按 Esc 或点击遮罩即可安全返回。
+              </Dialog.Description>
+              <div className="dlgActions">
+                <Dialog.Close
+                  className="btnSm btnSmGhost"
+                  onClick={() => setStatus('已取消删除操作')}
+                >
+                  取消
+                </Dialog.Close>
+                <Dialog.Close
+                  className="btnSm btnSmDanger"
+                  onClick={() => {
+                    setDeleted(true)
+                    setStatus('已模拟删除 production 环境')
+                  }}
+                >
+                  确认删除
+                </Dialog.Close>
+              </div>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+
+        {deleted && (
+          <button
+            type="button"
+            className="btnSm btnSmGhost"
+            onClick={() => {
+              setDeleted(false)
+              setStatus('已恢复 production 环境示例')
+            }}
+          >
+            恢复示例
+          </button>
+        )}
+      </div>
+
+      <p className="demoFeedback" role="status">
+        {status}
+      </p>
     </div>
   )
 }
@@ -149,34 +262,39 @@ const REGIONS = [
 function SelectDemo() {
   const [region, setRegion] = useState('shanghai')
   return (
-    <Select.Root items={REGIONS} value={region} onValueChange={setRegion}>
-      <Select.Trigger className="selTrigger" aria-label="部署区域">
-        <Select.Value className="selVal" placeholder="选择部署区域" />
-        <Select.Icon className="selIcon">
-          <ChevronDown width="15" height="15" />
-        </Select.Icon>
-      </Select.Trigger>
-      <Select.Portal>
-        <Select.Positioner className="popPositioner" sideOffset={7}>
-          <Select.Popup className="selPopup">
-            <Select.List className="selList">
-              {REGIONS.map((r) => (
-                <Select.Item key={r.value} value={r.value} className="selItem">
-                  <Select.ItemIndicator className="selItemInd">
-                    <Check width="14" height="14" />
-                  </Select.ItemIndicator>
-                  <Select.ItemText>{r.label}</Select.ItemText>
-                </Select.Item>
-              ))}
-              <Select.Separator className="selSep" />
-              <div className="selHint">
-                ↑↓ 导航 · Enter 选择 · Esc 关闭
-              </div>
-            </Select.List>
-          </Select.Popup>
-        </Select.Positioner>
-      </Select.Portal>
-    </Select.Root>
+    <div className="demoStack">
+      <Select.Root items={REGIONS} value={region} onValueChange={setRegion}>
+        <Select.Trigger className="selTrigger" aria-label="部署区域">
+          <Select.Value className="selVal" placeholder="选择部署区域" />
+          <Select.Icon className="selIcon">
+            <ChevronDown width="15" height="15" />
+          </Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner className="popPositioner" sideOffset={7}>
+            <Select.Popup className="selPopup">
+              <Select.List className="selList">
+                {REGIONS.map((r) => (
+                  <Select.Item key={r.value} value={r.value} className="selItem">
+                    <Select.ItemIndicator className="selItemInd">
+                      <Check width="14" height="14" />
+                    </Select.ItemIndicator>
+                    <Select.ItemText>{r.label}</Select.ItemText>
+                  </Select.Item>
+                ))}
+                <Select.Separator className="selSep" />
+                <div className="selHint">
+                  ↑↓ 导航 · Enter 选择 · Esc 关闭
+                </div>
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+      <p className="demoFeedback" aria-live="polite">
+        value: "{region}"
+      </p>
+    </div>
   )
 }
 
@@ -261,9 +379,9 @@ function FeedbackDemo() {
         <Popover.Root>
           <Popover.Trigger className="btnSm btnSmGhost">无头是什么？</Popover.Trigger>
           <Popover.Portal>
-            <Popover.Positioner className="popPositioner" sideOffset={10}>
+            <Popover.Positioner className="popPositioner" sideOffset={12}>
               <Popover.Popup className="popPopup">
-                <Popover.Arrow className="popArrow" width="14" height="7" />
+                <Popover.Arrow className="popArrow" />
                 <Popover.Title className="popTitle">「无头」= 行为与视觉分离</Popover.Title>
                 <Popover.Description className="popDesc">
                   组件负责状态机、键盘与语义，你用普通 CSS 决定一切像素——
@@ -281,55 +399,41 @@ function FeedbackDemo() {
 
 /* ---------- 控制台 ---------- */
 
-function StatelessSlider({ value, onChange, label }) {
-  return (
-    <div className="slWrap">
-      <Slider.Root className="slRoot" value={value} onValueChange={onChange} min={0} max={100}>
-        <Slider.Control className="slControl">
-          <Slider.Track className="slTrack">
-            <div className="slFill" style={{ width: `${value}%` }} />
-            <Slider.Thumb className="slThumb" aria-label={label} />
-          </Slider.Track>
-        </Slider.Control>
-      </Slider.Root>
-    </div>
-  )
-}
-
 function ConsoleDemo() {
   const [opacity, setOpacity] = useState(64)
   const [subscribed, setSubscribed] = useState(true)
   return (
     <div className="consoleRows">
-      <div className="consoleRow">
-        <div className="crLabel">
+      <label className="consoleRow consoleRowClickable">
+        <span className="crLabel">
           <b>自动同步</b>
           <small>本地变更实时推送至远端</small>
-        </div>
+        </span>
         <AutoSaveSwitch />
-      </div>
-      <div className="consoleRow">
-        <div className="crLabel">
+      </label>
+      <label className="consoleRow consoleRowClickable">
+        <span className="crLabel">
           <b>订阅版本更新</b>
           <small>新发行版发布时收到通知</small>
-        </div>
+        </span>
         <Checkbox.Root
           className="cbRoot"
           checked={subscribed}
           onCheckedChange={(v) => setSubscribed(Boolean(v))}
           aria-label="订阅版本更新"
         >
-          <Check />
+          <Checkbox.Indicator keepMounted className="cbInd">
+            <Check />
+          </Checkbox.Indicator>
         </Checkbox.Root>
-      </div>
+      </label>
       <div className="consoleRow">
         <div className="crLabel">
           <b>界面透明度</b>
           <small>拖动滑块实时预览</small>
         </div>
-        <div className="floatRow" style={{ flex: 'none', gap: 14 }}>
-          <StatelessSlider value={opacity} onChange={setOpacity} label="界面透明度" />
-          <span className="sliderVal">{opacity}%</span>
+        <div className="consoleSliderCol">
+          <DemoSlider value={opacity} onValueChange={setOpacity} label="界面透明度" showValue />
         </div>
       </div>
       <div className="consoleRow">
@@ -337,11 +441,11 @@ function ConsoleDemo() {
           <b>预览实例数</b>
           <small>支持键盘 ↑↓ 与直接输入</small>
         </div>
-        <NumberField.Root defaultValue={3} min={0} max={16}>
+        <NumberField.Root id="instance-count" name="instance-count" defaultValue={3} min={0} max={16}>
           <NumberField.Group className="nfGroup">
-            <NumberField.Decrement className="nfBtn" aria-label="减少">−</NumberField.Decrement>
-            <NumberField.Input id="instance-count" name="instance-count" className="nfInput" aria-label="实例数" />
-            <NumberField.Increment className="nfBtn" aria-label="增加">+</NumberField.Increment>
+            <NumberField.Decrement className="nfBtn" aria-label="减少实例数">−</NumberField.Decrement>
+            <NumberField.Input className="nfInput" aria-label="预览实例数" />
+            <NumberField.Increment className="nfBtn" aria-label="增加实例数">+</NumberField.Increment>
           </NumberField.Group>
         </NumberField.Root>
       </div>
@@ -374,22 +478,6 @@ const TAB_PANELS = {
   ),
 }
 
-function TabsIndicator() {
-  return (
-    <Tabs.Indicator
-      className="tabsIndicator"
-      style={(state) =>
-        state.activeTabPosition && state.activeTabSize
-          ? {
-              transform: `translateX(${state.activeTabPosition.left}px)`,
-              width: state.activeTabSize.width,
-            }
-          : undefined
-      }
-    />
-  )
-}
-
 function TabsDemo() {
   return (
     <Tabs.Root defaultValue="overview">
@@ -412,14 +500,17 @@ function TabsDemo() {
 
 const FAQ = [
   {
+    id: 'q0',
     q: '和 Radix UI 是什么关系？',
     a: 'Base UI 由 Radix 原班团队与 Material UI、Floating UI 团队联合打造，吸收了 Radix 的无头哲学与 MUI 的工程质量体系，定位是下一代社区共建的无头基座。',
   },
   {
+    id: 'q1',
     q: '不写样式，那我还要写多少 CSS？',
     a: '只写视觉本身：布局、颜色、字体、动效。交互态已通过 data-* 属性暴露（data-checked、data-highlighted……），一个属性选择器就是一个状态，不需要任何 JS。',
   },
   {
+    id: 'q2',
     q: '可以商用吗？',
     a: 'MIT 许可，可自由用于商业项目。所有组件均为独立包内导出，tree-shaking 后只为实际使用的组件付出体积代价。',
   },
@@ -427,9 +518,9 @@ const FAQ = [
 
 function AccordionDemo() {
   return (
-    <Accordion.Root className="accRoot" multiple={false}>
+    <Accordion.Root className="accRoot" defaultValue={['q0']} multiple={false}>
       {FAQ.map((item) => (
-        <Accordion.Item key={item.q} className="accItem">
+        <Accordion.Item key={item.id} value={item.id} className="accItem">
           <Accordion.Header className="accHeader">
             <Accordion.Trigger className="accTrigger">
               {item.q}
@@ -482,7 +573,7 @@ function ToastList() {
               <Toast.Title className="toastT" />
               <Toast.Description className="toastD" />
             </div>
-            <Toast.Close className="toastX" aria-label="关闭">
+            <Toast.Close className="toastX" aria-label="关闭通知">
               <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
             </Toast.Close>
           </Toast.Root>
@@ -525,8 +616,8 @@ export function PmTabs() {
       </div>
       {PKG_MANAGERS.map((m) => (
         <Tabs.Panel key={m.id} value={m.id}>
-          <CodeWindow file="terminal" lang="shell">
-            <span className="tk-k" style={{ userSelect: 'none' }}>$ </span>
+          <CodeWindow file="terminal" lang="shell" copyText={m.cmd}>
+            <span className="termPrompt" aria-hidden="true">$ </span>
             {m.cmd}
           </CodeWindow>
         </Tabs.Panel>

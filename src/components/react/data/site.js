@@ -69,54 +69,58 @@ export const UTILS = [
 
 export const FEATURES = [
   {
-    no: '01',
+    id: 'headless',
+    tag: 'Headless',
     title: '无样式，即自由',
-    en: 'HEADLESS',
     body:
       'Base UI 不注入任何预设视觉。组件状态通过 data-* 属性暴露——[data-open]、[data-checked]、[data-highlighted]——你的 CSS 永远是唯一真相源。',
     span: 7,
-    chip: '.SelectPopup[data-open] { … }',
+    href: '/react/handbook/styling/',
   },
   {
-    no: '02',
+    id: 'accessible',
+    tag: 'Accessible',
     title: '无障碍开箱即用',
-    en: 'ACCESSIBLE',
     body:
       'WAI-ARIA 完整语义、键盘导航、焦点圈定与归还、屏幕阅读器实时播报、滚动锁定——这些最难做对的部分，在第一行代码之前就已就绪。',
     span: 5,
+    href: '/react/overview/accessibility/',
   },
   {
-    no: '03',
+    id: 'composition',
+    tag: 'Composition',
     title: '一个 render 属性，换掉任何元素',
-    en: 'COMPOSITION',
     body:
       '把任意自定义组件直接交给 render，Base UI 的行为原样叠加其上；回调类型随渲染元素自动推导，v1.9 起 CssVariables、DataAttributes 也对外导出。',
-    span: 4,
-    code: true,
+    span: 5,
+    href: '/react/handbook/composition/',
   },
   {
-    no: '04',
+    id: 'floating',
+    tag: 'Floating UI',
     title: '生产级弹出层引擎',
-    en: 'FLOATING UI',
     body:
       '由 Floating UI 驱动的定位系统：碰撞检测与自动翻转、虚拟锚点、模态滚动锁定、嵌套层级管理；v1.9 合并 item store 订阅，长列表少一轮重渲染。',
-    span: 8,
+    span: 7,
+    href: '/react/components/popover/',
   },
   {
-    no: '05',
+    id: 'forms',
+    tag: 'Forms',
     title: '完整表单体系',
-    en: 'FORMS',
     body:
       'Field 自动关联 label、description 与错误信息；Form 提交与校验语义内建；NumberField、Combobox、OTP Field 覆盖一切录入场景。',
-    span: 8,
+    span: 7,
+    href: '/react/handbook/forms/',
   },
   {
-    no: '06',
+    id: 'performance',
+    tag: 'Performance',
     title: '性能抠到字节',
-    en: 'PERFORMANCE',
     body:
       '单包全量发布、按需 tree-shaking；交互级挂载拆分让弹窗挂载提速至 50%、卸载提速至 85%（v1.5 起），v1.9 继续压缩集合与订阅开销。',
-    span: 4,
+    span: 5,
+    href: '/react/overview/releases/v1-5-0/',
   },
 ]
 

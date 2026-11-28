@@ -32,7 +32,7 @@ function CopyIconStack({ copied, className = '' }) {
   )
 }
 
-export function CodeWindow({ file, lang = 'tsx', children }) {
+export function CodeWindow({ file, lang = 'tsx', copyText, children }) {
   const preRef = useRef(null)
   const [copied, setCopied] = useState(false)
   const timer = useRef(null)
@@ -40,7 +40,7 @@ export function CodeWindow({ file, lang = 'tsx', children }) {
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const copy = async () => {
-    const text = preRef.current ? preRef.current.innerText : ''
+    const text = copyText ?? (preRef.current ? preRef.current.innerText : '')
     try {
       await navigator.clipboard.writeText(text)
     } catch {
@@ -112,7 +112,7 @@ export function InstallChip({ cmd = 'npm install @base-ui/react', dark = false }
       type="button"
       className={`${dark ? 'installDark' : 'installChip'}${copied ? ' copied' : ''}`}
       onClick={copy}
-      aria-label={`复制 ${cmd}`}
+      aria-label={copied ? `已复制命令：${cmd}` : `复制命令：${cmd}`}
     >
       <span className="cmdTxt">{cmd}</span>
       <CopyIconStack copied={copied} />
@@ -128,18 +128,19 @@ export function InstallChip({ cmd = 'npm install @base-ui/react', dark = false }
 export function useRevealOnScroll() {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const els = Array.from(document.querySelectorAll('[data-reveal]'))
+    const pending = new Set(document.querySelectorAll('[data-reveal]'))
 
     if (reduced || !('IntersectionObserver' in window)) {
-      els.forEach((el) => el.classList.add('revealed'))
+      pending.forEach((el) => el.classList.add('revealed'))
       return undefined
     }
 
     const revealVisible = () => {
       const limit = window.innerHeight + 120
-      els.forEach((el) => {
-        if (!el.classList.contains('revealed') && el.getBoundingClientRect().top <= limit) {
+      pending.forEach((el) => {
+        if (el.getBoundingClientRect().top <= limit) {
           el.classList.add('revealed')
+          pending.delete(el)
         }
       })
     }
@@ -149,6 +150,7 @@ export function useRevealOnScroll() {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('revealed')
+            pending.delete(entry.target)
             io.unobserve(entry.target)
           }
         })
@@ -156,7 +158,7 @@ export function useRevealOnScroll() {
       { threshold: 0.01, rootMargin: '0px 0px 120px 0px' },
     )
 
-    els.forEach((el) => io.observe(el))
+    pending.forEach((el) => io.observe(el))
     revealVisible()
     window.addEventListener('scroll', revealVisible, { passive: true })
     window.addEventListener('hashchange', revealVisible)
@@ -165,25 +167,6 @@ export function useRevealOnScroll() {
       window.removeEventListener('scroll', revealVisible)
       window.removeEventListener('hashchange', revealVisible)
     }
-  }, [])
-}
-
-/* ---------- 卡片聚光灯(指针跟随,委托单监听) ---------- */
-
-export function useSpotlight() {
-  useEffect(() => {
-    if (!window.matchMedia('(hover: hover)').matches) return undefined
-
-    const onMove = (e) => {
-      const el = e.target.closest?.('.featCard, .tile')
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      el.style.setProperty('--mx', `${e.clientX - r.left}px`)
-      el.style.setProperty('--my', `${e.clientY - r.top}px`)
-    }
-
-    document.addEventListener('pointermove', onMove, { passive: true })
-    return () => document.removeEventListener('pointermove', onMove)
   }, [])
 }
 
@@ -224,54 +207,4 @@ export function ScrollProgress() {
   }, [])
 
   return <div className="scrollProgress" ref={ref} aria-hidden="true" />
-}
-
-/* ---------- 数字滚动（首屏直出真实值，入视口再轻缓递增） ---------- */
-
-export function CountUp({ to, decimals = 0, duration = 1100 }) {
-  const ref = useRef(null)
-  const [val, setVal] = useState(to)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return undefined
-
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced || !('IntersectionObserver' in window)) {
-      setVal(to)
-      return undefined
-    }
-
-    let raf = 0
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-          io.disconnect()
-          const start = to * 0.65
-          const t0 = performance.now()
-          const tick = (now) => {
-            const p = Math.min(1, (now - t0) / duration)
-            const eased = 1 - Math.pow(1 - p, 3)
-            setVal(start + (to - start) * eased)
-            if (p < 1) raf = requestAnimationFrame(tick)
-            else setVal(to)
-          }
-          raf = requestAnimationFrame(tick)
-        })
-      },
-      { threshold: 0.6 },
-    )
-    io.observe(el)
-    return () => {
-      io.disconnect()
-      cancelAnimationFrame(raf)
-    }
-  }, [to, duration])
-
-  const formatted = val.toLocaleString('en-US', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  })
-  return <span ref={ref}>{formatted}</span>
 }
