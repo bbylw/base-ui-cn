@@ -731,13 +731,12 @@ export function Panorama() {
             </p>
           </div>
         </div>
-        <div className="catRow" role="tablist" aria-label="按分类筛选" data-reveal>
+        <div className="catRow" role="group" aria-label="按分类筛选" data-reveal>
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
               type="button"
-              role="tab"
-              aria-selected={cat === c.id}
+              aria-pressed={cat === c.id}
               className={`catBtn${cat === c.id ? ' active' : ''}`}
               onClick={() => setCat(c.id)}
             >

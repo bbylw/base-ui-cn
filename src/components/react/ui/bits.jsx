@@ -89,13 +89,13 @@ export function InstallChip({ cmd = 'npm install @base-ui/react', dark = false }
       type="button"
       className={`${dark ? 'installDark' : 'installChip'}${copied ? ' copied' : ''}`}
       onClick={copy}
-      title="点击复制"
+      aria-label={`复制 ${cmd}`}
     >
       <span className="cmdTxt">{cmd}</span>
       {copied ? (
-        <svg className="copyIco" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 8.5 6 12l7.5-8" /></svg>
+        <svg className="copyIco" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 8.5 6 12l7.5-8" /></svg>
       ) : (
-        <svg className="copyIco" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="5.5" y="5.5" width="8" height="9" rx="1.6" /><path d="M10.5 3.5v-.7A1.8 1.8 0 0 0 8.7 1H4.3a1.8 1.8 0 0 0-1.8 1.8v6.4A1.8 1.8 0 0 0 4.3 11h.7" /></svg>
+        <svg className="copyIco" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="9" rx="1.6" /><path d="M10.5 3.5v-.7A1.8 1.8 0 0 0 8.7 1H4.3a1.8 1.8 0 0 0-1.8 1.8v6.4A1.8 1.8 0 0 0 4.3 11h.7" /></svg>
       )}
     </button>
   )
@@ -155,6 +155,8 @@ export function ScrollProgress() {
   const ref = useRef(null)
 
   useEffect(() => {
+    if (window.CSS?.supports?.('animation-timeline', 'scroll()')) return undefined
+
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
       if (ref.current) ref.current.style.display = 'none'

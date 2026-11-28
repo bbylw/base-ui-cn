@@ -145,6 +145,10 @@
 	--nb-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.04);
 	--nb-shadow: 0 1px 3px oklch(0 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.04);
 	--nb-shadow-lg: 0 4px 12px oklch(0 0 0 / 0.08), 0 2px 4px oklch(0 0 0 / 0.04);
+
+	/* Scrollbar (WCAG 1.4.11 >= 3:1 contrast) */
+	--nb-scrollbar-thumb: oklch(0.62 0 0);
+	--nb-scrollbar-track: transparent;
 }
 
 /* Wider content area on large displays (e.g. MacBook Pro 16″) */
@@ -208,6 +212,16 @@
  	--nb-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.2);
 	--nb-shadow: 0 1px 3px oklch(0 0 0 / 0.3), 0 1px 2px oklch(0 0 0 / 0.2);
 	--nb-shadow-lg: 0 4px 12px oklch(0 0 0 / 0.4), 0 2px 4px oklch(0 0 0 / 0.2);
+
+	--nb-scrollbar-thumb: oklch(0.55 0 0);
+}
+
+@media (prefers-contrast: more) {
+	:root,
+	[data-mode="dark"] {
+		--nb-scrollbar-thumb: var(--nb-foreground);
+		--nb-scrollbar-track: var(--nb-background);
+	}
 }
 
 /* ---- Tailwind theme mapping ----
@@ -316,31 +330,44 @@ body {
 	}
 }
 
-/* ---- Scroll lock (used by native <dialog> overlays) ---- */
+/* ---- Scroll containment & lock (used by native <dialog> overlays) ---- */
+dialog:modal {
+	overscroll-behavior: contain;
+}
+dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
 [data-scroll-locked] {
 	overflow: hidden;
 }
 
 /* ---- Scrollbar ----
-   Thin and quiet everywhere, coloured from the theme. Chrome and Firefox use
-   the standard properties; Safari uses the WebKit pseudo-elements below. */
+   Thin and quiet everywhere, coloured from the theme. Standard properties are
+   used where supported; legacy WebKit rules sit behind @supports not. */
 * {
 	scrollbar-width: thin;
-	scrollbar-color: color-mix(in oklch, var(--nb-foreground) 20%, transparent) transparent;
+	scrollbar-color: var(--nb-scrollbar-thumb) var(--nb-scrollbar-track);
 }
-::-webkit-scrollbar {
-	width: 6px;
-	height: 6px;
-}
-::-webkit-scrollbar-track {
-	background: transparent;
-}
-::-webkit-scrollbar-thumb {
-	background: color-mix(in oklch, var(--nb-foreground) 20%, transparent);
-	border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-	background: var(--nb-muted-foreground);
+@supports not (scrollbar-color: auto) {
+	* {
+		scrollbar-width: auto;
+	}
+	::-webkit-scrollbar {
+		width: 6px;
+		height: 6px;
+	}
+	::-webkit-scrollbar-track {
+		background: var(--nb-scrollbar-track);
+	}
+	::-webkit-scrollbar-thumb {
+		background: var(--nb-scrollbar-thumb);
+		border-radius: 3px;
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background: var(--nb-muted-foreground);
+	}
 }
 
 /* ---- Shiki code-block styling + copy button ---- */

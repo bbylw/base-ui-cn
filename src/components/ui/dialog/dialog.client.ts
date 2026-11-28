@@ -1,31 +1,32 @@
-import { lockScroll, mount, unlockScroll } from "@cloudflare/nimbus-docs/client";
+import { mount } from "@cloudflare/nimbus-docs/client";
+
+const isOutsideDialog = (e: PointerEvent, dialog: HTMLDialogElement) => {
+  const r = dialog.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
 
 mount("[data-dialog]", (root) => {
   if (!(root instanceof HTMLDialogElement)) return () => {};
   const dialog = root;
 
-  const sync = () => (dialog.open ? lockScroll() : unlockScroll());
-  const observer = new MutationObserver(sync);
-  observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+  if ("closedBy" in HTMLDialogElement.prototype || dialog.getAttribute("closedby") !== "any") {
+    return () => {};
+  }
 
-  // Close on a backdrop click only when the press started there too: a text
-  // selection dragged out of the dialog ends with a click on the backdrop.
-  let pressedOn: EventTarget | null = null;
+  let pressedOutside = false;
   const onPress = (e: PointerEvent) => {
-    pressedOn = e.target;
+    pressedOutside = isOutsideDialog(e, dialog);
   };
-  const onBackdrop = (e: MouseEvent) => {
-    if (e.target === dialog && pressedOn === dialog) dialog.close();
-    pressedOn = null;
+  const onRelease = (e: PointerEvent) => {
+    if (pressedOutside && isOutsideDialog(e, dialog)) dialog.close();
+    pressedOutside = false;
   };
+
   dialog.addEventListener("pointerdown", onPress);
-  dialog.addEventListener("click", onBackdrop);
+  dialog.addEventListener("pointerup", onRelease);
 
   return () => {
-    observer.disconnect();
     dialog.removeEventListener("pointerdown", onPress);
-    dialog.removeEventListener("click", onBackdrop);
-    // A swap while open never fires `close`; balance the scroll lock.
-    if (dialog.open) unlockScroll();
+    dialog.removeEventListener("pointerup", onRelease);
   };
 });

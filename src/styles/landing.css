@@ -13,6 +13,7 @@
 }
 
 :root {
+  color-scheme: light;
   --paper: #faf9f5;
   --paper-2: #f3f1e9;
   --card: #fffdf9;
@@ -31,6 +32,10 @@
   --night-text: #efeee8;
   --night-mut: #a19d91;
 
+  /* Scrollbar (WCAG 1.4.11 >= 3:1 contrast against --paper) */
+  --scrollbar-thumb: #8a867c;
+  --scrollbar-track: transparent;
+
   --font-sans: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC',
     'HarmonyOS Sans SC', 'Noto Sans CJK SC', sans-serif;
   --font-disp: 'Space Grotesk', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
@@ -39,6 +44,13 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-card: 0 30px 60px -35px rgba(20, 20, 19, 0.35);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-thumb: var(--ink);
+    --scrollbar-track: var(--paper);
+  }
 }
 
 * {
@@ -60,7 +72,8 @@ body {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-wrap: break-word;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -175,7 +188,8 @@ section[id] {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 50px;
+  min-block-size: 3.125rem;
+  padding-block: 0.625rem;
   padding-inline: 26px;
   border-radius: 13px;
   font-size: 15px;
@@ -454,7 +468,8 @@ section[id] {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  height: 50px;
+  min-block-size: 3.125rem;
+  padding-block: 0.625rem;
   padding-inline: 20px;
   border-radius: 13px;
   border: 1px dashed var(--line-strong);
@@ -671,6 +686,8 @@ section[id] {
 
 .features {
   padding-block: clamp(72px, 10vw, 130px);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 56rem;
 }
 
 .featGrid {
@@ -794,6 +811,8 @@ section[id] {
   background: var(--paper-2);
   border-block: 1px solid var(--line);
   padding-block: clamp(72px, 10vw, 130px);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 84rem;
 }
 
 .demoGrid {
@@ -1688,6 +1707,8 @@ section[id] {
   background: var(--night);
   color: var(--night-text);
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 48rem;
 }
 
 .renderApiGridBg {
@@ -1822,6 +1843,8 @@ section[id] {
 
 .quickstart {
   padding-block: clamp(72px, 10vw, 130px);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 52rem;
 }
 
 .qsSteps {
@@ -1897,6 +1920,8 @@ section[id] {
   background: var(--paper-2);
   border-block: 1px solid var(--line);
   padding-block: clamp(72px, 10vw, 130px);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 46rem;
 }
 
 .relHero {
@@ -2021,6 +2046,8 @@ section[id] {
 
 .panorama {
   padding-block: clamp(72px, 10vw, 130px);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 44rem;
 }
 
 .catRow {
@@ -2117,6 +2144,8 @@ section[id] {
 
 .cta {
   padding-bottom: clamp(72px, 9vw, 120px);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 28rem;
 }
 
 .ctaBlock {
@@ -2418,6 +2447,39 @@ body::after {
   pointer-events: none;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes scrollProgressGrow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .scrollProgress {
+      animation: scrollProgressGrow auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* 排版换行优化 */
+.heroH1,
+.sectionTitle h2,
+.featCard h3,
+.qsStep h3,
+.ctaBlock h2 {
+  text-wrap: balance;
+}
+
+.heroSub,
+.sectionTitle p,
+.featCard > p,
+.qsDesc,
+.relSummary,
+.relItem p,
+.footerBrand p {
+  text-wrap: pretty;
+}
+
 /* 跳转链接(键盘可达) */
 .skipLink {
   position: fixed;
@@ -2438,29 +2500,35 @@ body::after {
   outline-offset: 3px;
 }
 
-/* 细滚动条 */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 99px;
-  border: 2.5px solid var(--paper);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
+/* 细滚动条：标准属性优先，不支持时回退 WebKit 样式 */
 html {
   scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  html {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 99px;
+    border: 2.5px solid var(--paper);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 }
 
 /* 导航激活态(scroll spy) */

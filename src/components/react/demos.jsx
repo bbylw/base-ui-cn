@@ -16,13 +16,13 @@ import { CodeWindow } from './ui/bits.jsx'
 /* ---------- 小图标 ---------- */
 
 export const ChevronDown = (p) => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...p}>
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>
     <path d="M3.5 6l4.5 4.5L12.5 6" />
   </svg>
 )
 
 export const Check = (p) => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" {...p}>
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>
     <path d="M2.5 8.5 6 12l7.5-8" />
   </svg>
 )
@@ -93,7 +93,7 @@ function DialogDemo() {
         <Dialog.Backdrop className="dlgBackdrop" />
         <Dialog.Popup className="dlgPopup">
           <Dialog.Close className="dlgX" aria-label="关闭">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
           </Dialog.Close>
           <div className="dlgIcon" aria-hidden="true">
             <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4h12M5.5 4V2.8c0-.4.4-.8.8-.8h3.4c.4 0 .8.4.8.8V4M3.5 4l.7 9.2c0 .5.4.8.9.8h5.8c.5 0 .9-.3.9-.8L12.5 4M6.5 7v4M9.5 7v4" /></svg>
@@ -444,7 +444,7 @@ function ToastList() {
               <Toast.Description className="toastD" />
             </div>
             <Toast.Close className="toastX" aria-label="关闭">
-              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
             </Toast.Close>
           </Toast.Root>
         ))}

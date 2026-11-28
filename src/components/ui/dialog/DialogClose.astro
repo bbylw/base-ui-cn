@@ -6,10 +6,19 @@
 import { cn } from "@/lib/cn";
 import type { HTMLAttributes } from "astro/types";
 
-interface Props extends HTMLAttributes<"button"> {}
+interface Props extends HTMLAttributes<"button"> {
+  commandfor?: string;
+  command?: string;
+}
 
 // A composing component can pass its own `data-slot` in place of this one.
-const { class: className, "data-slot": slot = "dialog-close", ...attrs } = Astro.props;
+const {
+  class: className,
+  "data-slot": slot = "dialog-close",
+  commandfor,
+  command = "close",
+  ...attrs
+} = Astro.props;
 ---
 
 <button
@@ -17,6 +26,7 @@ const { class: className, "data-slot": slot = "dialog-close", ...attrs } = Astro
   data-dialog-close
   type="button"
   class={cn(className)}
+  {...((commandfor ? { commandfor, command } : {}) as Record<string, unknown>)}
   {...attrs}
 >
   <slot />

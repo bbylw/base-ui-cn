@@ -13,6 +13,7 @@
         "@resvg/resvg-js": "^2.6.2",
         "astro": "7.4.13",
         "clsx": "^2.1.1",
+        "invokers-polyfill": "^1.0.5",
         "react": "^19",
         "react-dom": "^19",
         "satori": "^0.63.2",
@@ -617,6 +618,8 @@
     "http-cache-semantics": ["http-cache-semantics@4.3.0", "https://registry.npmmirror.com/http-cache-semantics/-/http-cache-semantics-4.3.0.tgz", {}, "sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA=="],
 
     "import-meta-resolve": ["import-meta-resolve@4.2.0", "https://registry.npmmirror.com/import-meta-resolve/-/import-meta-resolve-4.2.0.tgz", {}, "sha512-Iqv2fzaTQN28s/FwZAoFq0ZSs/7hMAHJVX+w8PZl3cY19Pxk6jFFalxQoIfW2826i/fDLXv8IiEZRIT0lDuWcg=="],
+
+    "invokers-polyfill": ["invokers-polyfill@1.0.5", "https://registry.npmmirror.com/invokers-polyfill/-/invokers-polyfill-1.0.5.tgz", {}, "sha512-wqu2sY1FTtDeW2v17leUr2F3IyCRlULB7H3uUbw4b5cQzqvrPAr5Y7Afris6VFuK/KiEFJZrM+tvMGSiULNUxQ=="],
 
     "iron-webcrypto": ["iron-webcrypto@1.2.1", "https://registry.npmmirror.com/iron-webcrypto/-/iron-webcrypto-1.2.1.tgz", {}, "sha512-feOM6FaSr6rEABp/eDfVseKyTMDt+KGpeB35SkVn9Tyn0CqvVsY3EwI0v5i8nMHyJnzCIQf7nsy3p41TPkJZhg=="],
 
