@@ -9,6 +9,7 @@ import {
   PAST_RELEASES,
   CATEGORIES,
   COMPONENTS,
+  UTILS,
 } from './data/site.js'
 import {
   Tk,
@@ -18,8 +19,8 @@ import {
   CountUp,
   ScrollProgress,
 } from './ui/bits.jsx'
-import { PmTabs } from './demos.jsx'
 import {
+  PmTabs,
   AutoSaveSwitch,
   VolumeSlider,
   HoverTip,
@@ -146,33 +147,39 @@ export function Nav() {
 /* ---------- Hero ---------- */
 
 export function Hero() {
+  const [autoSave, setAutoSave] = useState(true)
+  const [heroOpacity, setHeroOpacity] = useState(62)
+
   return (
     <section className="hero" id="top">
       <div className="heroDots" aria-hidden="true" />
       <div className="heroWatermark" aria-hidden="true">UNSTYLED.</div>
       <div className="wrap heroGrid">
         <div>
-          <p className="kicker" data-reveal>RADIX · FLOATING UI · MATERIAL UI 团队出品</p>
-          <h1 className="heroH1" data-reveal style={{ '--rd': 1 }}>
+          <p className="kicker">RADIX · FLOATING UI · MATERIAL UI 团队出品</p>
+          <h1 className="heroH1">
             把交互与无障碍，
             <span className="l2">
               交给 <span className="en">Base UI</span><span>.</span>
             </span>
           </h1>
-          <p className="heroSub" data-reveal style={{ '--rd': 2 }}>
-            一套<strong>无样式(Headless)React 组件库</strong>
+          <p className="heroSub">
+            一套<strong>无样式（Headless）React 组件库</strong>
             ——37 个生产级组件不携带一行预设视觉，
             却内置完整的键盘导航、焦点管理与 WAI-ARIA 语义。
             像素的最终解释权，交还给你的设计系统。
           </p>
-          <div className="heroCtas" data-reveal style={{ '--rd': 3 }}>
+          <div className="heroCtas">
+            <a className="btn btn-accent" href="/react/overview/quick-start/">
+              快速开始
+            </a>
             <InstallChip cmd="npm install @base-ui/react" />
             <a className="btn btn-ghost" href="#demos">
               现场演示
               <ChevronDown width="14" height="14" />
             </a>
           </div>
-          <div className="heroStats" data-reveal style={{ '--rd': 4 }}>
+          <div className="heroStats">
             {STATS.map((s) => (
               <div className="stat" key={s.en}>
                 <b>
@@ -185,23 +192,31 @@ export function Hero() {
           </div>
         </div>
         <div className="heroStage" aria-label="真实组件演示卡">
-          <div className="floatCard fcSwitch" data-reveal style={{ '--rd': 2 }}>
-            <p className="fcTag">SWITCH / 开关</p>
+          <div className="floatCard fcSwitch">
+            <div className="fcTagRow">
+              <p className="fcTag">SWITCH / 开关</p>
+              <span className="fcStateBadge" data-on={autoSave ? 'true' : undefined}>
+                {autoSave ? 'data-checked' : 'data-unchecked'}
+              </span>
+            </div>
             <div className="floatRow">
               <div className="fl">
                 自动保存
                 <small>每 30 秒同步一次</small>
               </div>
-              <AutoSaveSwitch />
+              <AutoSaveSwitch checked={autoSave} onCheckedChange={setAutoSave} />
             </div>
           </div>
-          <div className="floatCard fcSlider" data-reveal style={{ '--rd': 3 }}>
+          <div className="floatCard fcSlider">
             <p className="fcTag">SLIDER / 滑块</p>
             <div className="floatRow">
-              <VolumeSlider showValue />
+              <VolumeSlider value={heroOpacity} onValueChange={setHeroOpacity} showValue />
+            </div>
+            <div className="fcOpacityBar" aria-hidden="true">
+              <span className="fcOpacityFill" style={{ opacity: heroOpacity / 100 }} />
             </div>
           </div>
-          <div className="floatCard fcTooltip" data-reveal style={{ '--rd': 4 }}>
+          <div className="floatCard fcTooltip">
             <p className="fcTag">TOOLTIP / 工具提示</p>
             <HoverTip />
           </div>
@@ -214,10 +229,12 @@ export function Hero() {
 /* ---------- 跑马灯 ---------- */
 
 export function Ticker() {
+  const [paused, setPaused] = useState(false)
   const names = COMPONENTS.map((c) => c.slug)
+
   return (
-    <div className="ticker" aria-hidden="true">
-      <div className="tickerTrack">
+    <div className="ticker" data-paused={paused ? 'true' : undefined}>
+      <div className="tickerTrack" aria-hidden="true">
         {[0, 1].map((seq) => (
           <div className="tickerSeq" key={seq}>
             {names.map((n) => (
@@ -226,11 +243,68 @@ export function Ticker() {
           </div>
         ))}
       </div>
+      <button
+        type="button"
+        className="tickerPause"
+        onClick={() => setPaused((p) => !p)}
+        aria-label={paused ? '继续组件跑马灯' : '暂停组件跑马灯'}
+      >
+        {paused ? (
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+            <path d="M3 2.2v7.6L9.5 6 3 2.2Z" />
+          </svg>
+        ) : (
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+            <rect x="2.5" y="2" width="2.4" height="8" rx="0.6" />
+            <rect x="7.1" y="2" width="2.4" height="8" rx="0.6" />
+          </svg>
+        )}
+      </button>
     </div>
   )
 }
 
 /* ---------- 能力矩阵 ---------- */
+
+const ATTR_PILLS = ['data-open', 'data-highlighted', 'data-checked', 'data-selected', 'data-disabled']
+
+function AttrInteractiveDemo() {
+  const [active, setActive] = useState(['data-open', 'data-highlighted', 'data-selected'])
+
+  const toggle = (attr) => {
+    setActive((prev) =>
+      prev.includes(attr) ? prev.filter((item) => item !== attr) : [...prev, attr],
+    )
+  }
+
+  return (
+    <div className="attrInteractive">
+      <div className="attrDemo" role="group" aria-label="交互式切换状态属性">
+        {ATTR_PILLS.map((attr) => {
+          const isOn = active.includes(attr)
+          return (
+            <button
+              key={attr}
+              type="button"
+              className={`attrPill${isOn ? ' on' : ''}`}
+              aria-pressed={isOn}
+              onClick={() => toggle(attr)}
+            >
+              {attr}
+            </button>
+          )
+        })}
+      </div>
+      <div className="attrSelectorPreview" aria-live="polite">
+        <code>
+          {active.length > 0
+            ? `.Item${active.map((a) => `[${a}]`).join('')} { … }`
+            : '.Item { /* 点击上方属性组合状态选择器 */ }'}
+        </code>
+      </div>
+    </div>
+  )
+}
 
 function FeatureCard({ f, idx }) {
   return (
@@ -266,15 +340,7 @@ function FeatureCard({ f, idx }) {
           </MiniCode>
         </div>
       )}
-      {f.no === '04' && (
-        <div className="attrDemo" aria-hidden="true">
-          <span className="attrPill on">data-open</span>
-          <span className="attrPill on">data-highlighted</span>
-          <span className="attrPill">data-checked</span>
-          <span className="attrPill on">data-selected</span>
-          <span className="attrPill">data-disabled</span>
-        </div>
-      )}
+      {f.no === '04' && <AttrInteractiveDemo />}
     </article>
   )
 }
@@ -287,7 +353,7 @@ export function Features() {
           <div className="sectionIndex" aria-hidden="true">01</div>
           <div className="sectionTitle">
             <p className="sectionEyebrow">Why headless</p>
-            <h2>为什么是无头?</h2>
+            <h2>为什么是无头？</h2>
             <p>
               组件库替你做对「难而正确」的部分——状态机、可访问性、定位引擎；
               视觉从第一天起就 100% 属于你。这不是妥协，而是分工。
@@ -314,7 +380,6 @@ const TILES = [
     span: 5,
     foot: 'FOCUS TRAP · ESC 关闭 · 滚动锁定',
     Comp: DialogDemo,
-    bodyStyle: {},
   },
   {
     id: 'console',
@@ -422,7 +487,7 @@ export function Gallery() {
                 <b>Provider / Manager 双 API</b>
                 <p>
                   useToastManager 负责入队与限时，Viewport 渲染在根节点之外——
-                  点击右侧按钮试试，通知会出现在屏幕右下角。
+                  点击右侧按钮试试，连续点击可体验多条通知堆叠队列。
                 </p>
               </div>
               <ToastDemo />
@@ -530,7 +595,6 @@ export function RenderApi() {
               {'\n  '}
               <Tk.a>props</Tk.a>
               {Tk.p(': { className: ')}
-
               <Tk.s>'menu-item'</Tk.s>
               {' }'}
               {Tk.p(',')}
@@ -567,7 +631,7 @@ const SELECT_SNIPPET = (
     {'\n  '}
     {'<'}<Tk.t>Select.Portal</Tk.t>{'>'}
     {'\n    '}
-    {'<'}<Tk.t>Select.Positioner</Tk.t> <Tk.a>sideOffset</Tk.a>{Tk.p('={}')}<Tk.n>8</Tk.n>{Tk.p('}')}{'>'}
+    {'<'}<Tk.t>Select.Positioner</Tk.t> <Tk.a>sideOffset</Tk.a>{Tk.p('={')}<Tk.n>8</Tk.n>{Tk.p('}')}{'>'}
     {'\n      '}
     {'<'}<Tk.t>Select.Popup</Tk.t>{'>'}
     {'\n        '}
@@ -622,7 +686,7 @@ export function QuickStart() {
               <span className="qsNo">STEP 02</span>
               <h3>为 Portal 准备层叠上下文</h3>
               <p className="qsDesc">
-                弹出层通过 Portal 渲染到布局根之外。给应用根容器一行 CSS,
+                弹出层通过 Portal 渲染到布局根之外。给应用根容器一行 CSS，
                 即可保证它们始终覆盖整页。
               </p>
             </div>
@@ -672,6 +736,9 @@ export function Release() {
             <small>.0</small>
           </span>
           <span className="relDate">RELEASED · {RELEASE_DATE}</span>
+          <a className="relLink" href="/react/overview/releases/v1-9-0/">
+            查看 v{VERSION} 中文说明
+          </a>
         </div>
         <p className="relSummary" data-reveal>
           最新发行版把控制权继续交回调用方：<strong>弹层卸载时机</strong>可由
@@ -691,18 +758,20 @@ export function Release() {
         </ul>
         <div className="pastRels" data-reveal>
           {PAST_RELEASES.map((p) => (
-            <div className="pastRelRow" key={p.v}>
+            <a className="pastRelRow pastRelLink" key={p.v} href={p.href}>
               <span className="pv">{p.v}</span>
               <span className="pd">{p.date}</span>
               <span className="pn">{p.note}</span>
-            </div>
+            </a>
           ))}
-          <div className="pastRelRow">
+          <div className="pastRelRow pastRelFoot">
             <span className="pv" style={{ color: 'var(--accent-deep)' }}>→ 全部</span>
             <span className="pd">CHANGELOG</span>
-            <span className="pn">
-              <a href="https://github.com/mui/base-ui/releases" target="_blank" rel="noreferrer" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
-                github.com/mui/base-ui/releases
+            <span className="pn pastRelLinks">
+              <a href="/react/overview/releases/">查看全部中文发行说明</a>
+              <span className="pastRelSep" aria-hidden="true">·</span>
+              <a href="https://github.com/mui/base-ui/releases" target="_blank" rel="noreferrer">
+                GitHub Releases ↗
               </a>
             </span>
           </div>
@@ -716,7 +785,15 @@ export function Release() {
 
 export function Panorama() {
   const [cat, setCat] = useState('all')
-  const shown = cat === 'all' ? COMPONENTS : COMPONENTS.filter((c) => c.cat === cat)
+  const [query, setQuery] = useState('')
+  const normalized = query.trim().toLowerCase()
+
+  const shown = COMPONENTS.filter((c) => {
+    const matchesCat = cat === 'all' || c.cat === cat
+    if (!matchesCat) return false
+    if (!normalized) return true
+    return c.zh.toLowerCase().includes(normalized) || c.slug.includes(normalized)
+  })
 
   return (
     <section className="panorama" id="components">
@@ -727,40 +804,88 @@ export function Panorama() {
             <p className="sectionEyebrow">Component index</p>
             <h2>组件全景 · 37 席全员到齐</h2>
             <p>
-              从对话框到 OTP 输入，从工具栏到滚动区。每个名字都可以点进对应的官方文档。
+              从对话框到 OTP 输入，从工具栏到滚动区。每个组件都直达本站完整中文文档。
             </p>
           </div>
         </div>
-        <div className="catRow" role="group" aria-label="按分类筛选" data-reveal>
-          {CATEGORIES.map((c) => (
+        <div className="panoramaControls" data-reveal>
+          <div className="catRow" role="group" aria-label="按分类筛选">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={cat === c.id}
+                className={`catBtn${cat === c.id ? ' active' : ''}`}
+                onClick={() => setCat(c.id)}
+              >
+                {c.name}
+                <em>{c.id === 'all' ? COMPONENTS.length : COMPONENTS.filter((x) => x.cat === c.id).length}</em>
+              </button>
+            ))}
+          </div>
+          <div className="compSearchWrap">
+            <input
+              id="comp-search"
+              name="comp-search"
+              type="search"
+              className="compSearch"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="搜索组件名或 slug…"
+              aria-label="按名称或英文标识搜索组件"
+            />
+            {query && (
+              <button
+                type="button"
+                className="compSearchClear"
+                onClick={() => setQuery('')}
+                aria-label="清空搜索"
+              >
+                ×
+              </button>
+            )}
+          </div>
+        </div>
+        <p className="compCount" aria-live="polite">
+          显示 {shown.length} / {COMPONENTS.length} 个组件
+        </p>
+        {shown.length > 0 ? (
+          <div className="compCloud" data-reveal>
+            {shown.map((c) => (
+              <a
+                key={c.slug}
+                className="compChip"
+                href={c.docs}
+              >
+                <b>{c.zh}</b>
+                <span>{c.slug}</span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div className="compEmpty" data-reveal>
+            <p>没有找到与「{query}」匹配的组件</p>
             <button
-              key={c.id}
               type="button"
-              aria-pressed={cat === c.id}
-              className={`catBtn${cat === c.id ? ' active' : ''}`}
-              onClick={() => setCat(c.id)}
+              className="btnSm btnSmGhost"
+              onClick={() => {
+                setCat('all')
+                setQuery('')
+              }}
             >
-              {c.name}
-              <em>{c.id === 'all' ? COMPONENTS.length : COMPONENTS.filter((x) => x.cat === c.id).length}</em>
+              重置筛选
             </button>
-          ))}
-        </div>
-        <div className="compCloud" data-reveal>
-          {shown.map((c) => (
-            <a
-              key={c.slug}
-              className="compChip"
-              href={c.docs}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <b>{c.zh}</b>
-              <span>{c.slug}</span>
-            </a>
-          ))}
-        </div>
+          </div>
+        )}
         <p className="panoramaFoot" data-reveal>
-          // 另有 Direction Provider、CSP Provider、mergeProps 与 useRender 等 utils 随包附赠
+          <span>{'// 另有 '}</span>
+          {UTILS.map((u, idx) => (
+            <span key={u.href}>
+              <a href={u.href}>{u.label}</a>
+              {idx < UTILS.length - 1 ? '、' : ''}
+            </span>
+          ))}
+          <span>{' 等 utils 随包附赠'}</span>
         </p>
       </div>
     </section>
@@ -812,7 +937,7 @@ export function Footer() {
               <span className="brandEn">Base UI</span>
             </a>
             <p>
-              本站为 Base UI 的非官方中文展示站点，由社区维护，用于向中文开发者介绍这一优秀的开源项目。
+              本站为 Base UI 的非官方中文展示与文档站点，由社区维护，用于向中文开发者介绍这一优秀的开源组件库。
               项目名称与商标归其各自所有者所有。
             </p>
           </div>

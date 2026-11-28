@@ -18,6 +18,20 @@ export const Tk = {
   p: tokSpan('tk-p'), // punctuation
 }
 
+function CopyIconStack({ copied, className = '' }) {
+  return (
+    <span className={`copyIcoStack ${className}`.trim()} data-copied={copied ? 'true' : undefined} aria-hidden="true">
+      <svg className="copyIco copyIcoDefault" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <rect x="5.5" y="5.5" width="8" height="9" rx="1.6" />
+        <path d="M10.5 3.5v-.7A1.8 1.8 0 0 0 8.7 1H4.3a1.8 1.8 0 0 0-1.8 1.8v6.4A1.8 1.8 0 0 0 4.3 11h.7" />
+      </svg>
+      <svg className="copyIco copyIcoDone" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2.5 8.5 6 12l7.5-8" />
+      </svg>
+    </span>
+  )
+}
+
 export function CodeWindow({ file, lang = 'tsx', children }) {
   const preRef = useRef(null)
   const [copied, setCopied] = useState(false)
@@ -41,13 +55,22 @@ export function CodeWindow({ file, lang = 'tsx', children }) {
     <div className="codeWin">
       <div className="codeWinBar">
         <span className="codeWinFile">{file}</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-          <button type="button" className={`codeCopy${copied ? ' copied' : ''}`} onClick={copy}>
-            {copied ? '已复制 ✓' : '复制'}
+        <span className="codeWinMeta">
+          <button
+            type="button"
+            className={`codeCopy${copied ? ' copied' : ''}`}
+            onClick={copy}
+            aria-label={copied ? `已复制 ${file} 代码` : `复制 ${file} 代码`}
+          >
+            <CopyIconStack copied={copied} className="codeCopyIco" />
+            <span>{copied ? '已复制' : '复制'}</span>
           </button>
           <span className="codeWinLang">{lang}</span>
         </span>
       </div>
+      <span className="srOnly" aria-live="polite">
+        {copied ? '已复制到剪贴板' : ''}
+      </span>
       <pre ref={preRef}>
         <code>{children}</code>
       </pre>
@@ -92,11 +115,10 @@ export function InstallChip({ cmd = 'npm install @base-ui/react', dark = false }
       aria-label={`复制 ${cmd}`}
     >
       <span className="cmdTxt">{cmd}</span>
-      {copied ? (
-        <svg className="copyIco" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 8.5 6 12l7.5-8" /></svg>
-      ) : (
-        <svg className="copyIco" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="9" rx="1.6" /><path d="M10.5 3.5v-.7A1.8 1.8 0 0 0 8.7 1H4.3a1.8 1.8 0 0 0-1.8 1.8v6.4A1.8 1.8 0 0 0 4.3 11h.7" /></svg>
-      )}
+      <CopyIconStack copied={copied} />
+      <span className="srOnly" aria-live="polite">
+        {copied ? '已复制到剪贴板' : ''}
+      </span>
     </button>
   )
 }
@@ -113,6 +135,15 @@ export function useRevealOnScroll() {
       return undefined
     }
 
+    const revealVisible = () => {
+      const limit = window.innerHeight + 120
+      els.forEach((el) => {
+        if (!el.classList.contains('revealed') && el.getBoundingClientRect().top <= limit) {
+          el.classList.add('revealed')
+        }
+      })
+    }
+
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -122,11 +153,18 @@ export function useRevealOnScroll() {
           }
         })
       },
-      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+      { threshold: 0.01, rootMargin: '0px 0px 120px 0px' },
     )
 
     els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
+    revealVisible()
+    window.addEventListener('scroll', revealVisible, { passive: true })
+    window.addEventListener('hashchange', revealVisible)
+    return () => {
+      io.disconnect()
+      window.removeEventListener('scroll', revealVisible)
+      window.removeEventListener('hashchange', revealVisible)
+    }
   }, [])
 }
 
@@ -188,11 +226,11 @@ export function ScrollProgress() {
   return <div className="scrollProgress" ref={ref} aria-hidden="true" />
 }
 
-/* ---------- 数字滚动(进入视口触发) ---------- */
+/* ---------- 数字滚动（首屏直出真实值，入视口再轻缓递增） ---------- */
 
-export function CountUp({ to, decimals = 0, duration = 1300 }) {
+export function CountUp({ to, decimals = 0, duration = 1100 }) {
   const ref = useRef(null)
-  const [val, setVal] = useState(0)
+  const [val, setVal] = useState(to)
 
   useEffect(() => {
     const el = ref.current
@@ -210,12 +248,14 @@ export function CountUp({ to, decimals = 0, duration = 1300 }) {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return
           io.disconnect()
+          const start = to * 0.65
           const t0 = performance.now()
           const tick = (now) => {
             const p = Math.min(1, (now - t0) / duration)
             const eased = 1 - Math.pow(1 - p, 3)
-            setVal(to * eased)
+            setVal(start + (to - start) * eased)
             if (p < 1) raf = requestAnimationFrame(tick)
+            else setVal(to)
           }
           raf = requestAnimationFrame(tick)
         })
@@ -229,5 +269,9 @@ export function CountUp({ to, decimals = 0, duration = 1300 }) {
     }
   }, [to, duration])
 
-  return <span ref={ref}>{val.toFixed(decimals)}</span>
+  const formatted = val.toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })
+  return <span ref={ref}>{formatted}</span>
 }

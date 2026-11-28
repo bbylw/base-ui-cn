@@ -1,4 +1,4 @@
-// 站点数据 —— 基于 Base UI v1.9.0(2026-10-09 发布)与 npm / GitHub 官方数据
+// 站点数据 —— 基于 Base UI v1.9.0（2026-10-09 发布）与 npm / GitHub 官方数据
 
 export const VERSION = '1.9.0'
 export const RELEASE_DATE = '2026-10-09'
@@ -10,7 +10,7 @@ export const STATS = [
   { raw: 'v1.9', unit: '.0', label: '当前发行版 · MIT', en: 'RELEASE' },
 ]
 
-// 官方全部组件(docs 导航顺序),含中文标注与分类
+// 官方全部组件（docs 导航顺序），含中文标注与分类
 export const CATEGORIES = [
   { id: 'all', name: '全部' },
   { id: 'overlay', name: '弹出层' },
@@ -46,7 +46,7 @@ export const COMPONENTS = [
   { slug: 'popover', zh: '气泡卡片', cat: 'overlay' },
   { slug: 'preview-card', zh: '预览卡片', cat: 'overlay' },
   { slug: 'progress', zh: '进度条', cat: 'data' },
-  { slug: 'radio', zh: '单选框', cat: 'form' },
+  { slug: 'radio', docSlug: 'radio-group', zh: '单选框', cat: 'form' },
   { slug: 'scroll-area', zh: '滚动区域', cat: 'data' },
   { slug: 'select', zh: '选择器', cat: 'form' },
   { slug: 'separator', zh: '分隔线', cat: 'data' },
@@ -58,7 +58,14 @@ export const COMPONENTS = [
   { slug: 'toggle-group', zh: '切换按钮组', cat: 'action' },
   { slug: 'toolbar', zh: '工具栏', cat: 'action' },
   { slug: 'tooltip', zh: '工具提示', cat: 'overlay' },
-].map((c) => ({ ...c, docs: `https://base-ui.com/react/components/${c.slug}` }))
+].map((c) => ({ ...c, docs: `/react/components/${c.docSlug ?? c.slug}/` }))
+
+export const UTILS = [
+  { label: 'Direction Provider', href: '/react/utils/direction-provider/' },
+  { label: 'CSP Provider', href: '/react/utils/csp-provider/' },
+  { label: 'mergeProps', href: '/react/utils/merge-props/' },
+  { label: 'useRender', href: '/react/utils/use-render/' },
+]
 
 export const FEATURES = [
   {
@@ -83,7 +90,7 @@ export const FEATURES = [
     title: '一个 render 属性，换掉任何元素',
     en: 'COMPOSITION',
     body:
-      '把任意自定义组件直接交给 render,Base UI 的行为原样叠加其上；回调类型随渲染元素自动推导，v1.9 起 CssVariables、DataAttributes 也对外导出。',
+      '把任意自定义组件直接交给 render，Base UI 的行为原样叠加其上；回调类型随渲染元素自动推导，v1.9 起 CssVariables、DataAttributes 也对外导出。',
     span: 4,
     code: true,
   },
@@ -108,7 +115,7 @@ export const FEATURES = [
     title: '性能抠到字节',
     en: 'PERFORMANCE',
     body:
-      '单包全量发布、按需 tree-shaking；交互级挂载拆分让弹窗挂载提速至 50%、卸载提速至 85%(v1.5 起)，v1.9 继续压缩集合与订阅开销。',
+      '单包全量发布、按需 tree-shaking；交互级挂载拆分让弹窗挂载提速至 50%、卸载提速至 85%（v1.5 起），v1.9 继续压缩集合与订阅开销。',
     span: 4,
   },
 ]
@@ -123,7 +130,7 @@ export const RELEASE_HIGHLIGHTS = [
   {
     tag: 'Control',
     title: '卸载时机交还给调用方',
-    desc: '自动卸载不再受 actionsRef 牵制：在 onOpenChange 里调用 eventDetails.preventUnmountOnClose()，即可保留弹层挂载态(Autocomplete / Combobox / Select)。',
+    desc: '自动卸载不再受 actionsRef 牵制：在 onOpenChange 里调用 eventDetails.preventUnmountOnClose()，即可保留弹层挂载态（Autocomplete / Combobox / Select）。',
     ref: '#5734',
   },
   {
@@ -153,9 +160,34 @@ export const RELEASE_HIGHLIGHTS = [
 ]
 
 export const PAST_RELEASES = [
-  { v: 'v1.8.0', date: '2026-09-04', note: 'Avatar keepMounted;Toast 函数式更新;悬停、焦点与 roving focus 修复' },
-  { v: 'v1.7.0', date: '2026-08-04', note: 'render 回调类型化;popup / store 包体缩减;跨浏览器焦点修复' },
-  { v: 'v1.6.0', date: '2026-06-18', note: 'Accordion 键盘导航对齐 APG;弹出层 viewport morphing 修复' },
-  { v: 'v1.5.0', date: '2026-05-19', note: '交互拆分重构：弹窗挂载性能提升至 50%,卸载提升至 85%' },
-  { v: 'v1.0.0', date: '2025', note: '正式版发布：由 Radix、Floating UI 与 Material UI 团队联手打造' },
+  {
+    v: 'v1.8.0',
+    date: '2026-09-04',
+    note: 'Avatar keepMounted；Toast 函数式更新；悬停、焦点与 roving focus 修复',
+    href: '/react/overview/releases/v1-8-0/',
+  },
+  {
+    v: 'v1.7.0',
+    date: '2026-08-04',
+    note: 'render 回调类型化；popup / store 包体缩减；跨浏览器焦点修复',
+    href: '/react/overview/releases/v1-7-0/',
+  },
+  {
+    v: 'v1.6.0',
+    date: '2026-06-18',
+    note: 'Accordion 键盘导航对齐 APG；弹出层 viewport morphing 修复',
+    href: '/react/overview/releases/v1-6-0/',
+  },
+  {
+    v: 'v1.5.0',
+    date: '2026-05-19',
+    note: '交互拆分重构：弹窗挂载性能提升至 50%，卸载提升至 85%',
+    href: '/react/overview/releases/v1-5-0/',
+  },
+  {
+    v: 'v1.0.0',
+    date: '2025',
+    note: '正式版发布：由 Radix、Floating UI 与 Material UI 团队联手打造',
+    href: '/react/overview/releases/v1-0-0/',
+  },
 ]
