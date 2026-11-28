@@ -6,7 +6,8 @@
 
 | 层 | 选型 |
 | --- | --- |
-| 框架 | [Nimbus](https://nimbus-docs.com/) 0.20 · Astro 7 |
+| 框架 | [Nimbus](https://nimbus-docs.com/) 0.20 · Astro 7.4 |
+| 语言 | TypeScript 6.0 |
 | UI | React 19 + `@astrojs/react` |
 | 组件 | `@base-ui/react` 1.9.0 |
 | 样式 | Tailwind CSS 4（文档）/ 手写纸墨设计系统（落地页） |
