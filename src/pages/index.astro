@@ -1,0 +1,26 @@
+---
+import "../styles/landing.css";
+import Landing from "../components/react/Landing.jsx";
+
+const title = "Base UI · 无样式 React 组件库 · v1.9.0";
+const description =
+  "Base UI：把交互与无障碍交给组件库，37 个生产级无头组件，像素的解释权交还给你的设计系统。完整中文文档基于官方文档翻译。";
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf9f5" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <Landing client:load />
+  </body>
+</html>

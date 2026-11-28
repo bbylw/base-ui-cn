@@ -1,9 +1,6 @@
-# Base UI 中文站
+# Base UI
 
 **Base UI** 是一套由 Radix UI、Floating UI 与 Material UI 团队联手打造的无样式(headless)React 组件库——把状态机、键盘导航、焦点管理与 WAI-ARIA 语义全部做对,把像素的最终解释权完整交还给你的设计系统。
-
-> [!NOTE]
-> 本仓库是 Base UI 的**非官方中文展示站**:线上地址 [base-ui.ndjp.net](https://base-ui.ndjp.net)。页面上的每一个交互元素都由真实的 `@base-ui/react` 组件驱动——看页面,就是在看演示。
 
 ![Version](https://img.shields.io/badge/%40base--ui%2Freact-v1.9.0-d97757) ![License](https://img.shields.io/badge/license-MIT-141413) ![Downloads](https://img.shields.io/badge/npm%20周下载-2899%2B%20万-d97757) ![Stars](https://img.shields.io/badge/GitHub%20Stars-11.5k-141413)
 
@@ -82,20 +79,6 @@ import { Select } from '@base-ui/react/select'
 - [官方文档](https://base-ui.com/react/overview/quick-start) · [GitHub 仓库](https://github.com/mui/base-ui) · [发布日志](https://github.com/mui/base-ui/releases)
 - [npm](https://www.npmjs.com/package/@base-ui/react) · [Discord](https://discord.com/invite/mui) · [X / Twitter](https://x.com/base_ui)
 
----
-
-## 关于本站
-
-本站即 Base UI 能力的活演示:导航、标签页、通知、包管理器切换等全部由 `@base-ui/react@1.9.0` 真实组件驱动,样式为手写单文件 CSS(纸墨编辑风设计系统)。
-
-```bash
-npm install     # 安装依赖
-npm run dev     # 本地开发
-npm run build   # 生产构建 → dist/
-```
-
-部署:GitHub Actions 自动构建并发布到 GitHub Pages,自定义域 `base-ui.ndjp.net`(推送 `main` 即生效)。`shots.cjs` / `shots-sections.cjs` 为 Playwright 视觉走查脚本。
-
 ## 声明
 
-本项目为社区维护的非官方展示站,与 Base UI 官方无关;Base UI 名称与商标归其各自所有者所有。页面数据(npm 周下载、Stars、组件列表、发行说明)采集于 2026-11。
+Base UI 名称与商标归其各自所有者所有。数据(npm 周下载、Stars、组件列表、发行说明)采集于 2026-11。

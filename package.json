@@ -1,22 +1,43 @@
 {
   "name": "base-ui-cn",
+  "version": "2.0.0",
   "private": true,
-  "version": "1.9.0",
   "type": "module",
-  "description": "Base UI 中文网站 —— 无样式 React 组件库的非官方中文展示站,基于 v1.9.0",
+  "description": "Base UI 中文站 —— Nimbus + React + Base UI + Bun 构建的落地页与完整中文文档",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "check": "nimbus-docs check",
+    "lint:docs": "nimbus-docs lint",
+    "lint:docs:fix": "nimbus-docs lint --fix"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "@cloudflare/nimbus-docs": "^0.20.1",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@iconify-json/ph": "^1.2.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "7.4.8",
+    "clsx": "^2.1.1",
+    "react": "^19",
+    "react-dom": "^19",
+    "satori": "^0.63.2",
+    "sharp": "^0.35.5",
+    "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.1.0",
-    "playwright-core": "^1.62.1",
-    "vite": "^8.2.2"
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/language-server": "2.17.3",
+    "@astrojs/react": "^7.1.9",
+    "@emnapi/runtime": "1.11.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "pagefind": "^1.6.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
   }
 }
