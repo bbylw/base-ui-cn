@@ -303,7 +303,7 @@ function ConsoleDemo() {
           <b>预览实例数</b>
           <small>支持键盘 ↑↓ 与直接输入</small>
         </div>
-        <NumberField.Root defaultValue={3} min={0} max={16} clampOnBlur>
+        <NumberField.Root defaultValue={3} min={0} max={16}>
           <NumberField.Group className="nfGroup">
             <NumberField.Decrement className="nfBtn" aria-label="减少">−</NumberField.Decrement>
             <NumberField.Input className="nfInput" aria-label="实例数" />
@@ -333,7 +333,8 @@ const TAB_PANELS = {
   ),
   log: (
     <>
-      v1.7.0 缩减 popup 与 store 包体、类型化 render 回调；
+      v1.9.0 菜单过滤预览、createItems 集合与类型导出；
+      v1.8.0 Avatar keepMounted、Toast 函数式更新；
       v1.5.0 弹窗挂载提速至 50%、卸载提速至 85%。
     </>
   ),
@@ -392,7 +393,7 @@ const FAQ = [
 
 function AccordionDemo() {
   return (
-    <Accordion.Root className="accRoot" openMultiple={false}>
+    <Accordion.Root className="accRoot" multiple={false}>
       {FAQ.map((item) => (
         <Accordion.Item key={item.q} className="accItem">
           <Accordion.Header className="accHeader">
@@ -422,7 +423,7 @@ function ToastInner() {
       onClick={() => {
         manager.add({
           title: '命令执行成功',
-          description: 'deploy --prod · base-ui@1.7.0',
+          description: 'deploy --prod · base-ui@1.9.0',
         })
       }}
     >

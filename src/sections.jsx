@@ -41,7 +41,7 @@ const NAV_LINKS = [
   ['demos', '现场演示'],
   ['render', '组合之道'],
   ['quickstart', '快速开始'],
-  ['release', 'v1.7.0'],
+  ['release', 'v1.9.0'],
   ['components', '组件全景'],
 ]
 
@@ -472,8 +472,8 @@ export function RenderApi() {
             </li>
             <li>
               <span>
-                <b>v1.7 类型推导</b>
-                回调参数类型随被渲染元素自动收窄，IDE 智能提示全程在线。
+                <b>类型推导与导出</b>
+                回调参数类型随被渲染元素自动收窄；v1.9 起 CssVariables、DataAttributes 亦可直接导入。
               </span>
             </li>
           </ul>
@@ -662,7 +662,7 @@ export function Release() {
   return (
     <section className="release" id="release">
       <div className="wrap">
-        <p className="sectionEyebrow" data-reveal>Release notes · v1.7.0</p>
+        <p className="sectionEyebrow" data-reveal>Release notes · v{VERSION}</p>
         <div className="relHero" data-reveal>
           <span className="relVer">
             v{VERSION.replace('.0', '')}
@@ -671,9 +671,9 @@ export function Release() {
           <span className="relDate">RELEASED · {RELEASE_DATE}</span>
         </div>
         <p className="relSummary" data-reveal>
-          最新发行版聚焦三件事：<strong>更小的包体</strong>(popup 与 store 连续瘦身)、
-          <strong>更强的类型</strong>(render 回调随渲染元素推导)、
-          <strong>更严的无障碍细节</strong>(跨浏览器焦点修复)。
+          最新发行版把控制权继续交回调用方：<strong>弹层卸载时机</strong>可由
+          preventUnmountOnClose 自行决定、<strong>Menu 过滤</strong>进入预览、
+          <strong>Combobox createItems</strong> 重做集合注册与订阅。
           升级无需改动业务代码。
         </p>
         <ul className="relList" data-reveal>

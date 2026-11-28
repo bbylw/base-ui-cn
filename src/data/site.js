@@ -1,13 +1,13 @@
-// 站点数据 —— 基于 Base UI v1.7.0(2026-08-04 发布)与 npm / GitHub 官方数据
+// 站点数据 —— 基于 Base UI v1.9.0(2026-10-09 发布)与 npm / GitHub 官方数据
 
-export const VERSION = '1.7.0'
-export const RELEASE_DATE = '2026-08-04'
+export const VERSION = '1.9.0'
+export const RELEASE_DATE = '2026-10-09'
 
 export const STATS = [
   { num: 37, dec: 0, unit: '个', label: '生产级组件', en: 'COMPONENTS' },
-  { num: 1046, dec: 0, unit: '万+', label: 'npm 周下载', en: 'WEEKLY DOWNLOADS' },
-  { num: 10.7, dec: 1, unit: 'k', label: 'GitHub Stars', en: 'STARS' },
-  { raw: 'v1.7', unit: '.0', label: '当前发行版 · MIT', en: 'RELEASE' },
+  { num: 2899, dec: 0, unit: '万+', label: 'npm 周下载', en: 'WEEKLY DOWNLOADS' },
+  { num: 11.5, dec: 1, unit: 'k', label: 'GitHub Stars', en: 'STARS' },
+  { raw: 'v1.9', unit: '.0', label: '当前发行版 · MIT', en: 'RELEASE' },
 ]
 
 // 官方全部组件(docs 导航顺序),含中文标注与分类
@@ -83,7 +83,7 @@ export const FEATURES = [
     title: '一个 render 属性，换掉任何元素',
     en: 'COMPOSITION',
     body:
-      '把任意自定义组件直接交给 render,Base UI 的行为原样叠加其上；v1.7 起回调类型随渲染元素自动推导。',
+      '把任意自定义组件直接交给 render,Base UI 的行为原样叠加其上；回调类型随渲染元素自动推导，v1.9 起 CssVariables、DataAttributes 也对外导出。',
     span: 4,
     code: true,
   },
@@ -92,7 +92,7 @@ export const FEATURES = [
     title: '生产级弹出层引擎',
     en: 'FLOATING UI',
     body:
-      '由 Floating UI 驱动的定位系统：碰撞检测与自动翻转、虚拟锚点、模态滚动锁定、嵌套层级管理，v1.7 进一步缩减 popup 与 store 包体。',
+      '由 Floating UI 驱动的定位系统：碰撞检测与自动翻转、虚拟锚点、模态滚动锁定、嵌套层级管理；v1.9 合并 item store 订阅，长列表少一轮重渲染。',
     span: 8,
   },
   {
@@ -108,51 +108,53 @@ export const FEATURES = [
     title: '性能抠到字节',
     en: 'PERFORMANCE',
     body:
-      '单包全量发布、按需 tree-shaking;交互级挂载拆分让弹窗挂载提速至 50%、卸载提速至 85%(v1.5 起)。',
+      '单包全量发布、按需 tree-shaking；交互级挂载拆分让弹窗挂载提速至 50%、卸载提速至 85%(v1.5 起)，v1.9 继续压缩集合与订阅开销。',
     span: 4,
   },
 ]
 
 export const RELEASE_HIGHLIGHTS = [
   {
-    tag: 'TypeScript',
-    title: 'render 回调类型化',
-    desc: 'render 回调的 props 类型现在跟随实际渲染元素推导，组合自定义组件时获得完整的编辑器智能提示。',
-    ref: '#5104',
+    tag: 'Preview',
+    title: 'Menu 过滤 · 预览 API',
+    desc: 'Menu.FilterProvider 与 Menu.Input 让菜单自带搜索框，onItemHighlighted 直接汇报高亮项——命令面板不必再手写过滤逻辑。',
+    ref: '#5527 #5840',
   },
   {
-    tag: 'Bundle',
-    title: 'popup / store 包体缩减',
-    desc: '共享弹出层代码路径与内部 store 多轮瘦身，升级即减负，无需改动任何业务代码。',
-    ref: '#5233 #5250 #5192',
+    tag: 'Control',
+    title: '卸载时机交还给调用方',
+    desc: '自动卸载不再受 actionsRef 牵制：在 onOpenChange 里调用 eventDetails.preventUnmountOnClose()，即可保留弹层挂载态(Autocomplete / Combobox / Select)。',
+    ref: '#5734',
   },
   {
-    tag: 'A11y',
-    title: '跨浏览器焦点修复',
-    desc: '修复 Safari 与 Firefox 下键盘关闭弹层后可见焦点丢失的问题，键盘用户不再「失明」。',
-    ref: '#5093',
-  },
-  {
-    tag: 'Positioning',
-    title: '定位精度打磨',
-    desc: 'collisionPadding 边界差一、封顶滚动内容误翻转、左侧锚定 autoResize 原点等一批定位边角修复。',
-    ref: '#5120 #5143 #5370',
+    tag: 'Collections',
+    title: 'Combobox createItems',
+    desc: '新增 createItems 集合 API，把大型数据集变成一次注册、多次复用的集合；配合订阅合并，万级列表挂载更快。',
+    ref: '#5326 #5863',
   },
   {
     tag: 'Types',
-    title: 'd.ts 去噪',
-    desc: '从发布的 .d.ts 中剥离仅实现使用的类型声明，安装产物更干净、类型检查更快。',
-    ref: '#5165',
+    title: 'CssVariables / DataAttributes',
+    desc: '两个类型正式对外导出，主题 token 与 data-* 状态可以直接类型化引用，样式约定第一次能被 TypeScript 检查。',
+    ref: '#5243',
   },
   {
-    tag: 'Compat',
-    title: 'React 兼容性',
-    desc: '修复 React 17 下打开弹层时子树未同步挂载的问题，渐进迁移更安心。',
-    ref: '#5309',
+    tag: 'Forms',
+    title: '异步校验不再误报',
+    desc: 'Field 在异步校验进行中发布中性有效性，避免错误样式闪回；Form 的 clearErrors 在多个字段同时变化时不再丢更新。',
+    ref: '#5600 #5446',
+  },
+  {
+    tag: 'A11y',
+    title: '读屏与触控细节',
+    desc: '复选框、单选与开关优先采用 aria-label；抽屉修正 iOS 虚拟键盘与 120Hz 输入下的滑动；手风琴在 beforematch 时同步展开面板。',
+    ref: '#5787 #5845 #5514',
   },
 ]
 
 export const PAST_RELEASES = [
+  { v: 'v1.8.0', date: '2026-09-04', note: 'Avatar keepMounted;Toast 函数式更新;悬停、焦点与 roving focus 修复' },
+  { v: 'v1.7.0', date: '2026-08-04', note: 'render 回调类型化;popup / store 包体缩减;跨浏览器焦点修复' },
   { v: 'v1.6.0', date: '2026-06-18', note: 'Accordion 键盘导航对齐 APG;弹出层 viewport morphing 修复' },
   { v: 'v1.5.0', date: '2026-05-19', note: '交互拆分重构：弹窗挂载性能提升至 50%,卸载提升至 85%' },
   { v: 'v1.0.0', date: '2025', note: '正式版发布：由 Radix、Floating UI 与 Material UI 团队联手打造' },

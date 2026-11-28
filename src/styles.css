@@ -1953,6 +1953,7 @@ section[id] {
   font-size: 13.8px;
   line-height: 1.75;
   color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 
 .relRef {
@@ -2347,10 +2348,15 @@ section[id] {
 
   .pastRelRow {
     grid-template-columns: 74px 1fr;
+    row-gap: 4px;
   }
 
   .pastRelRow .pd {
     grid-column: 2;
+  }
+
+  .pastRelRow .pn {
+    grid-column: 1 / -1;
   }
 
   .toastViewport {
