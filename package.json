@@ -3,7 +3,8 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Base UI 中文站 —— Nimbus + React + Base UI + Bun 构建的落地页与完整中文文档",
+  "packageManager": "pnpm@12.25.1",
+  "description": "Base UI 中文站 —— Nimbus + React + Base UI + pnpm 构建的落地页与完整中文文档",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",

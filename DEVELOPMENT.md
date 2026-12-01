@@ -11,16 +11,16 @@
 | UI | React 19 + `@astrojs/react` |
 | 组件 | `@base-ui/react` 1.9.0 |
 | 样式 | Tailwind CSS 4（文档）/ 手写纸墨设计系统（落地页） |
-| 运行时与包管理 | Bun |
+| 包管理 | pnpm |
 
 ## 本地开发
 
 ```bash
-bun install
-bun run dev       # http://localhost:4321
-bun run build     # 静态产物 → dist/
-bun run preview
-bun run lint:docs # 文档检查
+pnpm install
+pnpm run dev       # http://localhost:4321
+pnpm run build     # 静态产物 → dist/
+pnpm run preview
+pnpm run lint:docs # 文档检查
 ```
 
 预览统一通过 portless 对外提供 `https://<name>.localhost` 地址，不使用裸端口链接。静态产物用 portless 的静态站模式启动：
@@ -51,16 +51,16 @@ portless base-ui-cn npx -y serve dist
 更新文档时：
 
 ```bash
-bun scripts/fetch-docs.mjs                  # 抓取官方 Markdown 到临时目录
-bun scripts/prepare-agent-translation.mjs <相对路径...>  # 抽取纯正文分片到 translation-work/
+node scripts/fetch-docs.mjs                  # 抓取官方 Markdown 到临时目录
+node scripts/prepare-agent-translation.mjs <相对路径...>  # 抽取纯正文分片到 translation-work/
 # 由子 Agent 将每个 *.prose.md 翻译为 *.prose.zh.md，保留 <!--SEG--> 分隔符
-bun scripts/apply-agent-translation.mjs <相对路径...>    # 回填译文与原代码块
-bun scripts/normalize-docs.mjs && bun scripts/verify-docs.mjs
+node scripts/apply-agent-translation.mjs <相对路径...>    # 回填译文与原代码块
+node scripts/normalize-docs.mjs && node scripts/verify-docs.mjs
 ```
 
 ## 部署
 
-GitHub Actions 使用 Bun 构建并发布到 GitHub Pages，`public/CNAME` 保留自定义域 `base-ui.ndjp.net`。推送 `main` 即生效。
+GitHub Actions 使用 pnpm 构建并发布到 GitHub Pages，`public/CNAME` 保留自定义域 `base-ui.ndjp.net`。推送 `main` 即生效。
 
 ## 声明
 
